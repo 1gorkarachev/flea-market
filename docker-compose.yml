@@ -4,8 +4,8 @@ services:
     restart: unless-stopped
     volumes:
       - mongo_data:/data/db
-    ports:
-      - "27017:27017"
+    # Порт наружу не пробрасываем: mongo доступен только внутри docker-сети
+    # сервису api. Публичный доступ к базе без аутентификации недопустим.
 
   api:
     build:
