@@ -28,8 +28,9 @@ export class UploadsService {
       requestChecksumCalculation: 'WHEN_REQUIRED',
     });
 
-    // Selectel отдаёт публичные файлы по виртуальному хосту бакета
-    this.publicUrlBase = `https://${this.bucket}.${endpoint}`;
+    // Публичный домен контейнера Selectel (не совпадает с S3-эндпоинтом и
+    // именем бакета — берётся из настроек контейнера в панели Selectel).
+    this.publicUrlBase = this.configService.get<string>('S3_PUBLIC_URL')!;
   }
 
   async uploadImage(file: Express.Multer.File): Promise<string> {
