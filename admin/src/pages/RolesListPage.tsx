@@ -7,6 +7,7 @@ const permissionLabels: Record<Permission, string> = {
   [Permission.Products]: 'Товары',
   [Permission.Categories]: 'Категории',
   [Permission.Brands]: 'Бренды',
+  [Permission.Orders]: 'Заказы',
   [Permission.Users]: 'Пользователи и роли',
 };
 

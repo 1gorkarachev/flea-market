@@ -3,6 +3,7 @@ export const Permission = {
   Categories: 'categories',
   Brands: 'brands',
   Users: 'users',
+  Orders: 'orders',
 } as const;
 export type Permission = (typeof Permission)[keyof typeof Permission];
 
@@ -91,4 +92,44 @@ export interface CurrentUser {
   id: string;
   email: string;
   role: RoleSummary;
+}
+
+export const OrderStatus = {
+  New: 'new',
+  Confirmed: 'confirmed',
+  Processing: 'processing',
+  Completed: 'completed',
+  Cancelled: 'cancelled',
+} as const;
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
+
+export const DeliveryMethod = {
+  Pickup: 'pickup',
+  Courier: 'courier',
+} as const;
+export type DeliveryMethod = (typeof DeliveryMethod)[keyof typeof DeliveryMethod];
+
+export interface OrderItem {
+  product: string;
+  productName: string;
+  size: string;
+  qty: number;
+  price: number;
+}
+
+export interface Order {
+  _id: string;
+  items: OrderItem[];
+  totalPrice: number;
+  telegramChatId: number;
+  telegramUserId?: number;
+  telegramUsername?: string;
+  telegramFirstName?: string;
+  telegramLastName?: string;
+  deliveryMethod: DeliveryMethod;
+  deliveryAddress?: string;
+  contactPhone: string;
+  status: OrderStatus;
+  createdAt: string;
+  updatedAt: string;
 }

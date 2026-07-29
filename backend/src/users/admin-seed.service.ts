@@ -46,14 +46,24 @@ export class AdminSeedService implements OnModuleInit {
   }
 
   private async ensureSystemAdminRole(): Promise<RoleDocument> {
+    const allPermissions = Object.values(Permission);
     let role = await this.roleModel.findOne({ isSystem: true }).exec();
     if (!role) {
       role = await this.roleModel.create({
         name: SYSTEM_ADMIN_ROLE_NAME,
-        permissions: Object.values(Permission),
+        permissions: allPermissions,
         isSystem: true,
       });
       this.logger.log(`Создана системная роль: ${SYSTEM_ADMIN_ROLE_NAME}`);
+    } else {
+      // При добавлении новых разделов админки системная роль должна получать
+      // на них права автоматически, иначе после деплоя админ теряет к ним доступ
+      const missing = allPermissions.filter((p) => !role!.permissions.includes(p));
+      if (missing.length > 0) {
+        role.permissions = allPermissions;
+        await role.save();
+        this.logger.log(`Обновлены права системной роли: добавлено ${missing.join(', ')}`);
+      }
     }
     return role;
   }

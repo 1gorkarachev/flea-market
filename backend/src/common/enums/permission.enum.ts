@@ -4,5 +4,6 @@ export const Permission = {
   Categories: 'categories',
   Brands: 'brands',
   Users: 'users',
+  Orders: 'orders',
 } as const;
 export type Permission = (typeof Permission)[keyof typeof Permission];
