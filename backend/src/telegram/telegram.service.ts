@@ -78,9 +78,17 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       this.logger.error(`Telegram bot error: ${err}`);
     });
 
-    await bot.launch();
-    this.bot = bot;
-    this.logger.log('Telegram-бот запущен (long polling)');
+    try {
+      // launch() резолвится только после успешного getMe() и старта polling —
+      // сеть до Telegram может быть недоступна, и это не должно ронять весь backend
+      await bot.launch();
+      this.bot = bot;
+      this.logger.log('Telegram-бот запущен (long polling)');
+    } catch (err) {
+      this.logger.error(
+        `Не удалось запустить Telegram-бота (заказы через бота недоступны): ${err}`,
+      );
+    }
   }
 
   onModuleDestroy() {
