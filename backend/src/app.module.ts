@@ -6,14 +6,15 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
 import { BrandsModule } from './brands/brands.module';
-import { CartsModule } from './carts/carts.module';
 import { CategoriesModule } from './categories/categories.module';
-import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
 import { RolesModule } from './roles/roles.module';
-import { TelegramModule } from './telegram/telegram.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { UsersModule } from './users/users.module';
+// CartsModule, OrdersModule и TelegramModule временно отключены: заказ через
+// корзину + бота-визард откачен в пользу прямой ссылки на диалог с менеджером
+// (с этого VPS не достучаться до api.telegram.org — нужен прокси). Код модулей
+// оставлен в репозитории для возврата к автоматизации позже.
 
 @Module({
   imports: [
@@ -35,12 +36,9 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     AuthModule,
     BrandsModule,
-    CartsModule,
     CategoriesModule,
-    OrdersModule,
     ProductsModule,
     RolesModule,
-    TelegramModule,
     UploadsModule,
   ],
   controllers: [AppController],

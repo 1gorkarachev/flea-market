@@ -4,7 +4,6 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { BrandsListPage } from './pages/BrandsListPage';
 import { CategoriesListPage } from './pages/CategoriesListPage';
 import { LoginPage } from './pages/LoginPage';
-import { OrdersListPage } from './pages/OrdersListPage';
 import { ProductFormPage } from './pages/ProductFormPage';
 import { ProductsListPage } from './pages/ProductsListPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -62,16 +61,6 @@ function App() {
           <ProtectedRoute permission={Permission.Brands}>
             <Layout>
               <BrandsListPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/orders"
-        element={
-          <ProtectedRoute permission={Permission.Orders}>
-            <Layout>
-              <OrdersListPage />
             </Layout>
           </ProtectedRoute>
         }

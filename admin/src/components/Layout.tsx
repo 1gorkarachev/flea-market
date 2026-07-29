@@ -38,11 +38,8 @@ export function Layout({ children }: { children: ReactNode }) {
               Бренды
             </NavLink>
           )}
-          {permissions.includes(Permission.Orders) && (
-            <NavLink to="/orders" className={navLinkClass}>
-              Заказы
-            </NavLink>
-          )}
+          {/* Раздел «Заказы» временно отключён вместе с корзиной и ботом —
+              см. комментарий в backend/src/app.module.ts */}
           {permissions.includes(Permission.Users) && (
             <NavLink to="/users" className={navLinkClass}>
               Пользователи

@@ -39,6 +39,7 @@ services:
         # Это позволяет пробрасывать наружу (ngrok/Telegram Web App) только один туннель на storefront.
         VITE_API_URL: ${STOREFRONT_API_URL:-/api}
         VITE_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME}
+        VITE_TELEGRAM_MANAGER_USERNAME: ${TELEGRAM_MANAGER_USERNAME}
     restart: unless-stopped
     depends_on:
       - api

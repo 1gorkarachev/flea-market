@@ -5,19 +5,18 @@ import type { Product } from '../types';
 import { Carousel } from '../components/Carousel';
 import { ProductCarousel } from '../components/ProductCarousel';
 import { PageLoader } from '../components/Spinner';
-import { useCart } from '../lib/cart';
 import { getDiscountedPrice } from '../lib/price';
+import { openTelegramChat } from '../lib/telegram';
+
+const MANAGER_USERNAME = import.meta.env.VITE_TELEGRAM_MANAGER_USERNAME;
 
 export function ProductPage() {
   const { id } = useParams();
-  const { addItem } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [recommended, setRecommended] = useState<Product[]>([]);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [qty, setQty] = useState(1);
-  const [justAdded, setJustAdded] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -26,8 +25,6 @@ export function ProductPage() {
       .then((p) => {
         setProduct(p);
         setSelectedSize(p.variants.find((v) => v.stock > 0)?.size ?? null);
-        setQty(1);
-        setJustAdded(false);
       })
       .catch(() => setNotFound(true))
       .finally(() => setIsLoading(false));
@@ -39,10 +36,11 @@ export function ProductPage() {
 
   const selectedVariant = product?.variants.find((v) => v.size === selectedSize);
 
-  function handleAddToCart() {
-    if (!product || !selectedSize) return;
-    addItem(product, selectedSize, qty);
-    setJustAdded(true);
+  function handleContactManager() {
+    if (!product) return;
+    const sizePart = selectedSize ? `, размер ${selectedSize}` : '';
+    const text = `Здравствуйте! Интересует товар «${product.name}»${sizePart}.\n${window.location.href}`;
+    openTelegramChat(`https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(text)}`);
   }
 
   if (isLoading) {
@@ -132,11 +130,7 @@ export function ProductPage() {
                     key={variant.size}
                     type="button"
                     disabled={variant.stock === 0}
-                    onClick={() => {
-                      setSelectedSize(variant.size);
-                      setQty(1);
-                      setJustAdded(false);
-                    }}
+                    onClick={() => setSelectedSize(variant.size)}
                     className={`flex min-w-14 flex-col items-center gap-0.5 rounded-lg border px-3 py-1.5 transition-colors ${wrapperClass}`}
                   >
                     <span className={`text-sm ${variant.stock === 0 ? 'line-through' : ''}`}>
@@ -152,43 +146,21 @@ export function ProductPage() {
           </div>
 
           {selectedVariant && (
-            <div className="mt-4 flex items-center gap-3">
-              <div className="flex items-center rounded-lg border border-slate-300">
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="px-3 py-2 text-slate-600 hover:text-slate-900"
-                >
-                  −
-                </button>
-                <span className="min-w-8 text-center text-sm font-medium text-slate-900">
-                  {qty}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.min(selectedVariant.stock, q + 1))}
-                  className="px-3 py-2 text-slate-600 hover:text-slate-900"
-                >
-                  +
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="flex-1 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            <button
+              type="button"
+              onClick={handleContactManager}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-5 w-5"
               >
-                Добавить в корзину
-              </button>
-            </div>
-          )}
-
-          {justAdded && (
-            <p className="mt-3 text-sm text-slate-600">
-              Добавлено в корзину.{' '}
-              <Link to="/cart" className="font-medium text-slate-900 hover:underline">
-                Перейти в корзину →
-              </Link>
-            </p>
+                <path d="M22 2 2 10.1l6.2 2.3L10 20l4-4.3 5 4.3L22 2ZM9.5 13l9-8.2-6.6 9.6-.4 3.4-2-4.8Z" />
+              </svg>
+              Написать в Telegram
+            </button>
           )}
 
           {!selectedVariant && product.variants.length > 0 && (
