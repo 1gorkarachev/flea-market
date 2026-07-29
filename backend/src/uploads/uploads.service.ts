@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { randomUUID } from 'crypto';
+import { extname } from 'path';
+
+@Injectable()
+export class UploadsService {
+  private readonly client: S3Client;
+  private readonly bucket: string;
+  private readonly publicUrlBase: string;
+
+  constructor(private readonly configService: ConfigService) {
+    const endpoint = this.configService.get<string>('S3_ENDPOINT')!;
+    this.bucket = this.configService.get<string>('S3_BUCKET')!;
+
+    this.client = new S3Client({
+      endpoint: `https://${endpoint}`,
+      region: this.configService.get<string>('S3_REGION'),
+      credentials: {
+        accessKeyId: this.configService.get<string>('S3_ACCESS_KEY_ID')!,
+        secretAccessKey: this.configService.get<string>('S3_SECRET_ACCESS_KEY')!,
+      },
+      forcePathStyle: false,
+    });
+
+    // Selectel отдаёт публичные файлы по виртуальному хосту бакета
+    this.publicUrlBase = `https://${this.bucket}.${endpoint}`;
+  }
+
+  async uploadImage(file: Express.Multer.File): Promise<string> {
+    const key = `products/${randomUUID()}${extname(file.originalname).toLowerCase()}`;
+
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      }),
+    );
+
+    return `${this.publicUrlBase}/${key}`;
+  }
+}

@@ -8,6 +8,7 @@ import {
   updateProduct,
   type ProductInput,
 } from '../api/products';
+import { uploadImage } from '../api/uploads';
 import { PageLoader } from '../components/Spinner';
 import { ProductGender, type Brand, type Category } from '../types';
 
@@ -61,6 +62,7 @@ export function ProductFormPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const categoryOptions = buildCategoryOptions(categories);
 
   useEffect(() => {
@@ -130,6 +132,20 @@ export function ProductFormPage() {
 
   function removeImage(index: number) {
     setForm((prev) => ({ ...prev, images: prev.images.filter((_, i) => i !== index) }));
+  }
+
+  async function handleImageFileChange(index: number, file: File | undefined) {
+    if (!file) return;
+    setUploadingIndex(index);
+    setError(null);
+    try {
+      const url = await uploadImage(file);
+      updateImage(index, url);
+    } catch {
+      setError('Не удалось загрузить изображение');
+    } finally {
+      setUploadingIndex(null);
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -291,20 +307,40 @@ export function ProductFormPage() {
 
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <label className="block text-sm font-medium text-slate-700">Изображения (URL)</label>
+            <label className="block text-sm font-medium text-slate-700">Изображения</label>
             <button type="button" onClick={addImage} className="text-sm text-slate-600 hover:underline">
               + добавить
             </button>
           </div>
           <div className="space-y-2">
             {form.images.map((image, index) => (
-              <div key={index} className="flex gap-2">
+              <div key={index} className="flex items-center gap-2">
+                {image && (
+                  <img
+                    src={image}
+                    alt=""
+                    className="h-10 w-10 rounded-md border border-slate-200 object-cover"
+                  />
+                )}
                 <input
                   value={image}
                   onChange={(e) => updateImage(index, e.target.value)}
-                  placeholder="https://…"
+                  placeholder="https://… или загрузите файл"
                   className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
                 />
+                <label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
+                  {uploadingIndex === index ? 'Загрузка…' : 'Загрузить'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    disabled={uploadingIndex !== null}
+                    onChange={(e) => {
+                      void handleImageFileChange(index, e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
                 {form.images.length > 1 && (
                   <button
                     type="button"
