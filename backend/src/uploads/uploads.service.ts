@@ -22,6 +22,10 @@ export class UploadsService {
         secretAccessKey: this.configService.get<string>('S3_SECRET_ACCESS_KEY')!,
       },
       forcePathStyle: false,
+      // Selectel (как и большинство S3-совместимых провайдеров) не поддерживает
+      // CRC32-чексуммы, которые AWS SDK v3 добавляет к запросам по умолчанию —
+      // из-за этого подпись запроса не сходится и приходит "Access Denied".
+      requestChecksumCalculation: 'WHEN_REQUIRED',
     });
 
     // Selectel отдаёт публичные файлы по виртуальному хосту бакета
