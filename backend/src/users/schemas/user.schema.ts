@@ -8,7 +8,8 @@ export class User {
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email: string;
 
-  @Prop({ required: true })
+  // select: false — хеш пароля не должен попадать в обычные ответы API (например, список пользователей)
+  @Prop({ required: true, select: false })
   passwordHash: string;
 
   @Prop({ type: SchemaTypes.ObjectId, ref: 'Role', required: true })

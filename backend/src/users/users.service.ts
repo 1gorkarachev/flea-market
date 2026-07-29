@@ -12,8 +12,13 @@ export class UsersService {
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
   ) {}
 
+  // passwordHash помечен select: false в схеме — здесь он явно нужен для bcrypt.compare
   findByEmail(email: string): Promise<UserDocument | null> {
-    return this.userModel.findOne({ email: email.toLowerCase() }).populate('role').exec();
+    return this.userModel
+      .findOne({ email: email.toLowerCase() })
+      .select('+passwordHash')
+      .populate('role')
+      .exec();
   }
 
   findAll(): Promise<UserDocument[]> {
@@ -36,12 +41,14 @@ export class UsersService {
   async create(dto: CreateUserDto): Promise<UserDocument> {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     try {
-      const user = await this.userModel.create({
+      const created = await this.userModel.create({
         email: dto.email.toLowerCase(),
         passwordHash,
         role: dto.roleId,
       });
-      return user.populate('role');
+      // create() возвращает документ в памяти, на который select: false ещё не
+      // подействовал — перечитываем через findById, чтобы не отдать хеш пароля
+      return (await this.userModel.findById(created._id).populate('role').exec())!;
     } catch (error) {
       if (this.isDuplicateKeyError(error)) {
         throw new ConflictException('Пользователь с таким email уже существует');
