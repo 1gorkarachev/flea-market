@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 import { CategoriesService } from '../categories/categories.service';
 import { ProductSort } from '../common/enums/product-sort.enum';
+import { UploadsService } from '../uploads/uploads.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { QueryProductDto } from './dto/query-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -20,6 +21,7 @@ export class ProductsService {
     @InjectModel(Product.name)
     private readonly productModel: Model<ProductDocument>,
     private readonly categoriesService: CategoriesService,
+    private readonly uploadsService: UploadsService,
   ) {}
 
   private async buildFilter(query: QueryProductDto): Promise<FilterQuery<ProductDocument>> {
@@ -131,12 +133,24 @@ export class ProductsService {
   }
 
   async update(id: string, dto: UpdateProductDto): Promise<ProductDocument> {
+    const previous = await this.productModel.findById(id).exec();
+    if (!previous) {
+      throw new NotFoundException('Товар не найден');
+    }
+
     const product = await this.productModel
       .findByIdAndUpdate(id, dto, { new: true })
       .populate(['category', 'brand'])
       .exec();
     if (!product) {
       throw new NotFoundException('Товар не найден');
+    }
+
+    if (dto.images) {
+      const removedImages = previous.images.filter((url) => !dto.images!.includes(url));
+      if (removedImages.length > 0) {
+        await this.uploadsService.deleteImages(removedImages);
+      }
     }
 
     return product;
@@ -146,6 +160,9 @@ export class ProductsService {
     const result = await this.productModel.findByIdAndDelete(id).exec();
     if (!result) {
       throw new NotFoundException('Товар не найден');
+    }
+    if (result.images.length > 0) {
+      await this.uploadsService.deleteImages(result.images);
     }
   }
 }

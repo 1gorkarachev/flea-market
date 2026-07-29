@@ -1,11 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { randomUUID } from 'crypto';
 import { extname } from 'path';
 
 @Injectable()
 export class UploadsService {
+  private readonly logger = new Logger(UploadsService.name);
   private readonly client: S3Client;
   private readonly bucket: string;
   private readonly publicUrlBase: string;
@@ -46,5 +47,23 @@ export class UploadsService {
     );
 
     return `${this.publicUrlBase}/${key}`;
+  }
+
+  // Удаляет только объекты, реально загруженные через uploadImage (лежащие в
+  // нашем бакете) — картинки, добавленные вручную по внешней ссылке, не трогаем.
+  async deleteImages(urls: string[]): Promise<void> {
+    const keys = urls
+      .filter((url) => url.startsWith(`${this.publicUrlBase}/`))
+      .map((url) => url.slice(this.publicUrlBase.length + 1));
+
+    await Promise.allSettled(
+      keys.map(async (key) => {
+        try {
+          await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
+        } catch (error) {
+          this.logger.warn(`Не удалось удалить ${key} из S3: ${error}`);
+        }
+      }),
+    );
   }
 }
