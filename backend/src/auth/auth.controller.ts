@@ -19,7 +19,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  me(@CurrentUser() user: unknown) {
-    return user;
+  me(@CurrentUser() user: { userId: string }) {
+    return this.authService.me(user.userId);
   }
 }

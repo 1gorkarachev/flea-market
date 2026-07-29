@@ -3,11 +3,7 @@ import type { CurrentUser } from '../types';
 
 export interface LoginResponse {
   accessToken: string;
-  user: {
-    id: string;
-    email: string;
-    role: string;
-  };
+  user: CurrentUser;
 }
 
 export function login(email: string, password: string) {

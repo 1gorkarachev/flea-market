@@ -10,17 +10,17 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { Role } from '../common/enums/role.enum';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { Permission } from '../common/enums/permission.enum';
 import { BrandsService } from './brands.service';
 import { CreateBrandDto } from './dto/create-brand.dto';
 import { UpdateBrandDto } from './dto/update-brand.dto';
 
 @Controller('admin/brands')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.Admin)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@RequirePermissions(Permission.Brands)
 export class AdminBrandsController {
   constructor(private readonly brandsService: BrandsService) {}
 

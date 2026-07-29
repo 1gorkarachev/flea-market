@@ -1,8 +1,33 @@
-export const Role = {
-  Admin: 'admin',
-  Customer: 'customer',
+export const Permission = {
+  Products: 'products',
+  Categories: 'categories',
+  Brands: 'brands',
+  Users: 'users',
 } as const;
-export type Role = (typeof Role)[keyof typeof Role];
+export type Permission = (typeof Permission)[keyof typeof Permission];
+
+export interface Role {
+  _id: string;
+  name: string;
+  permissions: Permission[];
+  isSystem: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RoleSummary {
+  id: string;
+  name: string;
+  permissions: Permission[];
+}
+
+export interface User {
+  _id: string;
+  email: string;
+  role: Role;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface CategorySummary {
   _id: string;
@@ -63,7 +88,7 @@ export interface PaginatedResponse<T> {
 }
 
 export interface CurrentUser {
-  userId: string;
+  id: string;
   email: string;
-  role: Role;
+  role: RoleSummary;
 }

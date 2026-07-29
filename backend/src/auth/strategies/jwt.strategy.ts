@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { Role } from '../../common/enums/role.enum';
+import { Permission } from '../../common/enums/permission.enum';
 
 export interface JwtPayload {
   sub: string;
   email: string;
-  role: Role;
+  permissions: Permission[];
 }
 
 @Injectable()
@@ -21,6 +21,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   validate(payload: JwtPayload) {
-    return { userId: payload.sub, email: payload.email, role: payload.role };
+    return { userId: payload.sub, email: payload.email, permissions: payload.permissions };
   }
 }

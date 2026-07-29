@@ -14,11 +14,11 @@ export function ProfilePage() {
           </div>
           <div>
             <dt className="text-xs uppercase tracking-wide text-slate-500">Роль</dt>
-            <dd className="text-sm text-slate-900">{user?.role}</dd>
+            <dd className="text-sm text-slate-900">{user?.role.name}</dd>
           </div>
           <div>
             <dt className="text-xs uppercase tracking-wide text-slate-500">ID пользователя</dt>
-            <dd className="text-sm text-slate-900">{user?.userId}</dd>
+            <dd className="text-sm text-slate-900">{user?.id}</dd>
           </div>
         </dl>
       </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Permission } from '../types';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
@@ -10,6 +11,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const permissions = user?.role.permissions ?? [];
 
   function handleLogout() {
     logout();
@@ -21,15 +23,31 @@ export function Layout({ children }: { children: ReactNode }) {
       <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white p-4">
         <div className="mb-8 px-2 text-lg font-semibold text-slate-900">Админка витрины</div>
         <nav className="flex flex-1 flex-col gap-1">
-          <NavLink to="/products" className={navLinkClass}>
-            Товары
-          </NavLink>
-          <NavLink to="/categories" className={navLinkClass}>
-            Категории
-          </NavLink>
-          <NavLink to="/brands" className={navLinkClass}>
-            Бренды
-          </NavLink>
+          {permissions.includes(Permission.Products) && (
+            <NavLink to="/products" className={navLinkClass}>
+              Товары
+            </NavLink>
+          )}
+          {permissions.includes(Permission.Categories) && (
+            <NavLink to="/categories" className={navLinkClass}>
+              Категории
+            </NavLink>
+          )}
+          {permissions.includes(Permission.Brands) && (
+            <NavLink to="/brands" className={navLinkClass}>
+              Бренды
+            </NavLink>
+          )}
+          {permissions.includes(Permission.Users) && (
+            <NavLink to="/users" className={navLinkClass}>
+              Пользователи
+            </NavLink>
+          )}
+          {permissions.includes(Permission.Users) && (
+            <NavLink to="/roles" className={navLinkClass}>
+              Роли
+            </NavLink>
+          )}
           <NavLink to="/profile" className={navLinkClass}>
             Профиль
           </NavLink>

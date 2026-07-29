@@ -11,18 +11,18 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { Role } from '../common/enums/role.enum';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { Permission } from '../common/enums/permission.enum';
 import { CreateProductDto } from './dto/create-product.dto';
 import { QueryProductDto } from './dto/query-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductsService } from './products.service';
 
 @Controller('admin/products')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.Admin)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@RequirePermissions(Permission.Products)
 export class AdminProductsController {
   constructor(private readonly productsService: ProductsService) {}
 

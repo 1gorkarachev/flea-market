@@ -2,9 +2,15 @@ import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Spinner } from './Spinner';
-import { Role } from '../types';
+import type { Permission } from '../types';
 
-export function ProtectedRoute({ children }: { children: ReactNode }) {
+export function ProtectedRoute({
+  children,
+  permission,
+}: {
+  children: ReactNode;
+  permission?: Permission;
+}) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -15,8 +21,12 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user || user.role !== Role.Admin) {
+  if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (permission && !user.role.permissions.includes(permission)) {
+    return <Navigate to="/profile" replace />;
   }
 
   return <>{children}</>;

@@ -7,6 +7,9 @@ import { LoginPage } from './pages/LoginPage';
 import { ProductFormPage } from './pages/ProductFormPage';
 import { ProductsListPage } from './pages/ProductsListPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { RolesListPage } from './pages/RolesListPage';
+import { UsersListPage } from './pages/UsersListPage';
+import { Permission } from './types';
 
 function App() {
   return (
@@ -15,7 +18,7 @@ function App() {
       <Route
         path="/products"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute permission={Permission.Products}>
             <Layout>
               <ProductsListPage />
             </Layout>
@@ -25,7 +28,7 @@ function App() {
       <Route
         path="/products/new"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute permission={Permission.Products}>
             <Layout>
               <ProductFormPage />
             </Layout>
@@ -35,7 +38,7 @@ function App() {
       <Route
         path="/products/:id"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute permission={Permission.Products}>
             <Layout>
               <ProductFormPage />
             </Layout>
@@ -45,7 +48,7 @@ function App() {
       <Route
         path="/categories"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute permission={Permission.Categories}>
             <Layout>
               <CategoriesListPage />
             </Layout>
@@ -55,9 +58,29 @@ function App() {
       <Route
         path="/brands"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute permission={Permission.Brands}>
             <Layout>
               <BrandsListPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/users"
+        element={
+          <ProtectedRoute permission={Permission.Users}>
+            <Layout>
+              <UsersListPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/roles"
+        element={
+          <ProtectedRoute permission={Permission.Users}>
+            <Layout>
+              <RolesListPage />
             </Layout>
           </ProtectedRoute>
         }
@@ -72,7 +95,7 @@ function App() {
           </ProtectedRoute>
         }
       />
-      <Route path="*" element={<Navigate to="/products" replace />} />
+      <Route path="*" element={<Navigate to="/profile" replace />} />
     </Routes>
   );
 }
